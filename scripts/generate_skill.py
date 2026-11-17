@@ -6,6 +6,7 @@ skills/factorial-api-sdks/reference/:
 
   - webhooks.md      — every webhook event, its subscription_type, and payload fields
   - sdk-methods.md   — every REST endpoint grouped by namespace, with the TS SDK call
+                       and the OAuth scope it needs
 
 These are SDK-specific lookup tables that don't exist elsewhere. The skill does
 NOT vendor copies of the public human-oriented docs — those live (and stay
@@ -256,6 +257,19 @@ def derive_method(http: str, rest_segments: list[str]) -> str:
     return http
 
 
+def oauth_scope(op: dict) -> str:
+    """The scope cell of an endpoint, from its `security` requirements.
+
+    An `oauth2` requirement lists the scope an OAuth token needs; an empty list
+    means any token will do; no `oauth2` requirement at all means OAuth tokens
+    are refused and only an API key can call it."""
+    requirements = [r["oauth2"] for r in op.get("security", []) if "oauth2" in r]
+    if not requirements:
+        return "API key only"
+    scopes = list(dict.fromkeys(s for r in requirements for s in r))
+    return ", ".join(f"`{s}`" for s in scopes) if scopes else "none"
+
+
 def gen_sdk_methods(spec: dict, ruby_calls: dict[str, str]) -> str:
     paths = spec.get("paths", {})
     by_ns: dict[str, list[dict]] = {}
@@ -286,6 +300,7 @@ def gen_sdk_methods(spec: dict, ruby_calls: dict[str, str]) -> str:
                     "http": http.upper(),
                     "path": path,
                     "summary": op.get("summary", ""),
+                    "scope": oauth_scope(op),
                 }
             )
 
@@ -306,6 +321,12 @@ def gen_sdk_methods(spec: dict, ruby_calls: dict[str, str]) -> str:
         "does not offer it in this version. OAuth scopes are coarse permissions, not a list "
         "of endpoints, so they cannot answer that question, and there is no need to fetch "
         "the online reference for it.\n"
+    )
+    out.append(
+        "The **OAuth scope** column is the scope an OAuth token needs to call the endpoint, "
+        "so an app requests the scopes of the endpoints it calls; never guess a scope from "
+        "a namespace's name (`attendance` endpoints need `time_tracking`). `none` means any "
+        "token can call it, and `API key only` means OAuth tokens are refused.\n"
     )
     out.append("## Index\n")
     out.append("| namespace | resources |")
@@ -328,13 +349,13 @@ def gen_sdk_methods(spec: dict, ruby_calls: dict[str, str]) -> str:
     )
     for ns in sorted(by_ns):
         out.append(f"## {ns}\n")
-        out.append("| SDK call (TS) | Ruby | HTTP | path | summary |")
-        out.append("| --- | --- | --- | --- | --- |")
+        out.append("| SDK call (TS) | Ruby | HTTP | path | OAuth scope | summary |")
+        out.append("| --- | --- | --- | --- | --- | --- |")
         for e in sorted(by_ns[ns], key=lambda x: (x["resource"], x["path"], x["http"])):
             ruby_cell = f"`{e['ruby']}`" if e["ruby"] else "—"
             out.append(
                 f"| `{e['call']}` | {ruby_cell} | {e['http']} | `{e['path']}` "
-                f"| {md_escape(e['summary'])} |"
+                f"| {e['scope']} | {md_escape(e['summary'])} |"
             )
         out.append("")
     if missing_ruby:
