@@ -34,6 +34,9 @@ class CustomFieldsField:
     """ Legal entity id where this field belongs """
     slug: str | Unset = UNSET
     """ Custom field slug """
+    validation_rule_id: str | Unset = UNSET
+    """ Id of the validation rule that checks the value of a text field. Only a company with the validation rules
+    feature can set it. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -56,6 +59,8 @@ class CustomFieldsField:
         legal_entity_id = self.legal_entity_id
 
         slug = self.slug
+
+        validation_rule_id = self.validation_rule_id
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -80,6 +85,8 @@ class CustomFieldsField:
             field_dict["legal_entity_id"] = legal_entity_id
         if slug is not UNSET:
             field_dict["slug"] = slug
+        if validation_rule_id is not UNSET:
+            field_dict["validation_rule_id"] = validation_rule_id
 
         return field_dict
 
@@ -106,6 +113,8 @@ class CustomFieldsField:
 
         slug = d.pop("slug", UNSET)
 
+        validation_rule_id = d.pop("validation_rule_id", UNSET)
+
         custom_fields_field = cls(
             id=id,
             field_type=field_type,
@@ -117,6 +126,7 @@ class CustomFieldsField:
             legal_entity_name=legal_entity_name,
             legal_entity_id=legal_entity_id,
             slug=slug,
+            validation_rule_id=validation_rule_id,
         )
 
         custom_fields_field.additional_properties = d
