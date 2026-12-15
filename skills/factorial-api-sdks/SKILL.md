@@ -140,7 +140,11 @@ by id, ascending.
 const everyone = await client.employees.employees.all({
   query: { only_active: true, only_managers: false },
 });
-for await (const emp of client.employees.employees.paginate({ limit: 50, maxItems: 500 })) { /* ... */ }
+for await (const emp of client.employees.employees.paginate({
+  query: { only_active: true, only_managers: false },
+  limit: 50,
+  maxItems: 500,
+})) { /* ... */ }
 ```
 
 ```python
@@ -153,7 +157,7 @@ Pagination parameters:
 
 | Parameter | Meaning | TypeScript | Python |
 | --- | --- | --- | --- |
-| `limit` | Page size, records per request (max and default 100). It does not cap the total | `paginate` / `all`: top-level option. `list`: inside `query` | `paginate` / `all`: keyword. `list()` does not take it |
+| `limit` | Page size, records per request (100 at most). It does not cap the total | `paginate` / `all`: top-level option. `list`: inside `query` | `paginate` / `all`: keyword. `list()` does not take it |
 | `maxItems` / `max_items` | Stop after this many records in total | `paginate` / `all` | `paginate` / `all` |
 | `after_id` | Cursor: return the records after it | Set by `paginate` / `all` from `meta.end_cursor`. By hand: `list({ query: { after_id } })` | Set by `paginate` / `all`. `list()` does not take it |
 | `before_id` | Cursor: return the records before it | Never sent by the helpers. By hand: `list({ query: { before_id } })` | Not available |
