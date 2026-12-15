@@ -343,7 +343,7 @@ def gen_sdk_methods(spec: dict, ruby_calls: dict[str, str]) -> str:
         "The SDK call column shows the **TypeScript** accessor and request shape "
         "(`client.<namespace>.<resource>.<method>({ path, query, body })`). The Python SDK "
         "uses the same namespaces/resources in `snake_case` (and `collect_all()` instead of "
-        "`all()`), but takes the path id positionally: `get(id)`, `update(id, body=...)`. "
+        "`all()` on a resource that has an API action named `all`), but takes the path id positionally: `get(id)`, `update(id, body=...)`. "
         "The Ruby column shows the full call on an `F::Api.new` client, with its "
         "required params as named keywords; optional query params go in a trailing "
         "`query_params:` hash and bodies under their `*_request` keyword "
