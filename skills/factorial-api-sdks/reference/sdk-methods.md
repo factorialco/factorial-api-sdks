@@ -4,7 +4,7 @@ Auto-generated from the OpenAPI spec of API version 2026-10-01, the same spec th
 
 **This is every endpoint of the public API.** To tell whether the API offers something ("does it have goals?"), look it up here: check the index below, then search this file for the term and its synonyms. If it is not here, the public API does not offer it in this version. OAuth scopes are coarse permissions, not a list of endpoints, so they cannot answer that question, and there is no need to fetch the online reference for it.
 
-The **OAuth scope** column is the scope an OAuth token needs to call the endpoint, so an app requests the scopes of the endpoints it calls; never guess a scope from a namespace's name (`attendance` endpoints need `time_tracking`). `none` means any token can call it, and `API key only` means OAuth tokens are refused.
+The **OAuth scope** column is the scope an OAuth token needs to call the endpoint, so an app requests the scopes of the endpoints it calls; never guess a scope from a namespace's name (`attendance` endpoints need `time_tracking`). `none` means any token can call it, and `API key only` means OAuth tokens are refused. Scopes joined by "or" are alternatives: request one of them, not both.
 
 ## Index
 
@@ -731,9 +731,9 @@ The SDK call column shows the **TypeScript** accessor and request shape (`client
 
 | SDK call (TS) | Ruby | HTTP | path | OAuth scope | summary |
 | --- | --- | --- | --- | --- | --- |
-| `client.timePlanning.plannedBreaks.list()` | `api.time_planning.planned_break.list(ids:, paid:, default_shift_ids:, shift_ids:, day_configuration_ids:, shift_configuration_ids:, active_break_configuration:)` | GET | `/api/2026-10-01/resources/time_planning/planned_breaks` | `shift_management`, `time_tracking` | Reads all Planned breaks |
-| `client.timePlanning.plannedBreaks.bulkCreate` | `api.time_planning.planned_break.bulk_create` | POST | `/api/2026-10-01/resources/time_planning/planned_breaks/bulk_create` | `shift_management`, `time_tracking` | Bulk creates a Planned break |
-| `client.timePlanning.plannedBreaks.get({ path: { id } })` | `api.time_planning.planned_break.get(id:)` | GET | `/api/2026-10-01/resources/time_planning/planned_breaks/{id}` | `shift_management`, `time_tracking` | Reads a single Planned break |
+| `client.timePlanning.plannedBreaks.list()` | `api.time_planning.planned_break.list(ids:, paid:, default_shift_ids:, shift_ids:, day_configuration_ids:, shift_configuration_ids:, active_break_configuration:)` | GET | `/api/2026-10-01/resources/time_planning/planned_breaks` | `shift_management` or `time_tracking` | Reads all Planned breaks |
+| `client.timePlanning.plannedBreaks.bulkCreate` | `api.time_planning.planned_break.bulk_create` | POST | `/api/2026-10-01/resources/time_planning/planned_breaks/bulk_create` | `shift_management` or `time_tracking` | Bulk creates a Planned break |
+| `client.timePlanning.plannedBreaks.get({ path: { id } })` | `api.time_planning.planned_break.get(id:)` | GET | `/api/2026-10-01/resources/time_planning/planned_breaks/{id}` | `shift_management` or `time_tracking` | Reads a single Planned break |
 | `client.timePlanning.planningVersions.list()` | `api.time_planning.planning_version.list(only_active:)` | GET | `/api/2026-10-01/resources/time_planning/planning_versions` | `time_tracking` | Reads all Planning versions |
 | `client.timePlanning.planningVersions.create({ body })` | `api.time_planning.planning_version.create` | POST | `/api/2026-10-01/resources/time_planning/planning_versions` | `time_tracking` | Creates a Planning version |
 | `client.timePlanning.planningVersions.bulkCreate` | `api.time_planning.planning_version.bulk_create` | POST | `/api/2026-10-01/resources/time_planning/planning_versions/bulk_create` | `time_tracking` | Bulk creates a Planning version |

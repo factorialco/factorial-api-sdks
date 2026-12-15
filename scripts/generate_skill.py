@@ -260,14 +260,17 @@ def derive_method(http: str, rest_segments: list[str]) -> str:
 def oauth_scope(op: dict) -> str:
     """The scope cell of an endpoint, from its `security` requirements.
 
-    An `oauth2` requirement lists the scope an OAuth token needs; an empty list
-    means any token will do; no `oauth2` requirement at all means OAuth tokens
-    are refused and only an API key can call it."""
+    An `oauth2` requirement lists the scopes an OAuth token needs, all of them;
+    separate requirements are alternatives, so any one of them is enough. An
+    empty list means any token will do; no `oauth2` requirement at all means
+    OAuth tokens are refused and only an API key can call it."""
     requirements = [r["oauth2"] for r in op.get("security", []) if "oauth2" in r]
     if not requirements:
         return "API key only"
-    scopes = list(dict.fromkeys(s for r in requirements for s in r))
-    return ", ".join(f"`{s}`" for s in scopes) if scopes else "none"
+    if any(not scopes for scopes in requirements):
+        return "none"
+    options = dict.fromkeys(" and ".join(f"`{s}`" for s in scopes) for scopes in requirements)
+    return " or ".join(options)
 
 
 def gen_sdk_methods(spec: dict, ruby_calls: dict[str, str]) -> str:
@@ -326,7 +329,8 @@ def gen_sdk_methods(spec: dict, ruby_calls: dict[str, str]) -> str:
         "The **OAuth scope** column is the scope an OAuth token needs to call the endpoint, "
         "so an app requests the scopes of the endpoints it calls; never guess a scope from "
         "a namespace's name (`attendance` endpoints need `time_tracking`). `none` means any "
-        "token can call it, and `API key only` means OAuth tokens are refused.\n"
+        "token can call it, and `API key only` means OAuth tokens are refused. Scopes joined "
+        "by \"or\" are alternatives: request one of them, not both.\n"
     )
     out.append("## Index\n")
     out.append("| namespace | resources |")
