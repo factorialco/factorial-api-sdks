@@ -116,6 +116,8 @@ Do not infer what the API offers from OAuth scopes: they are coarse permissions,
 and a resource can sit under a broader scope. Do not fetch the online reference
 to check whether something exists; this file already says.
 
+The **OAuth scope** column of `reference/sdk-methods.md` is the scope each endpoint needs.
+
 ## Pagination
 
 List endpoints return `{ data: T[], meta: { end_cursor?, has_next_page, ... } }`.
