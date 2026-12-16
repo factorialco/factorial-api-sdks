@@ -122,8 +122,9 @@ The **OAuth scope** column of `reference/sdk-methods.md` is the scope each endpo
 
 ## Pagination
 
-Every list endpoint uses cursor pagination. One request returns one page:
-`{ data: T[], meta }`, with at most **100 records**. `meta` carries
+Most list endpoints use cursor pagination (the exceptions are below). One
+request returns one page: `{ data: T[], meta }`, with at most **100 records**
+(25 on a few resources). `meta` carries
 `has_next_page`, `has_previous_page`, `start_cursor`, `end_cursor`, `total`
 (records in the whole list) and `limit` (the page size applied). The API sorts
 by id, ascending.
@@ -162,7 +163,7 @@ Pagination parameters:
 
 | Parameter | Meaning | TypeScript | Python |
 | --- | --- | --- | --- |
-| `limit` | Page size, records per request (100 at most). It does not cap the total | `paginate` / `all`: top-level option. `list`: inside `query` | `paginate` / `all`: keyword. `list()` does not take it |
+| `limit` | Page size, records per request (100 at most, 25 on a few resources). It does not cap the total | `paginate` / `all`: top-level option. `list`: inside `query` | `paginate` / `all`: keyword. `list()` does not take it |
 | `maxItems` / `max_items` | Stop after this many records in total | `paginate` / `all` | `paginate` / `all` |
 | `after_id` | Cursor: return the records after it | Set by `paginate` / `all` from `meta.end_cursor`. By hand: `after_id` inside `list()`'s `query` (untyped, needs a cast) | Set by `paginate` / `all`. `list()` does not take it |
 | `before_id` | Cursor: return the records before it | Never sent by the helpers. By hand: `before_id` inside `list()`'s `query` (untyped, needs a cast) | Not available |
@@ -173,9 +174,23 @@ Python `list()` accepts only the endpoint's own filters: it always reads the
 first page. `paginate()` and `all()` stop when `meta.has_next_page` is false,
 and a page that fails throws / raises instead of ending the list early.
 
+Two exceptions to the 100-record cursor page:
+
+- **Pages of 25 records.** Three resources return at most 25 records per
+  page, whatever `limit` asks for: `contracts.contracts`,
+  `employeeUpdates.terminations` (Python: `employee_updates.terminations`) and
+  `timeoff.allowanceStats` (Python: `timeoff.allowance_stats`). A single
+  `list()` there loses the rest after 25 records, not after 100.
+- **Lists the API does not paginate.** Some resources return every matching
+  record in one response and ignore `limit` and `after_id`. Their `meta` has
+  `paginateable: false` and a null `limit`. `attendance.shifts` is one before
+  API version 2027-04-01. `list()` loses nothing there; `all()` is still the
+  safe call, because it keeps working when such a list starts to page.
+
 ### High-volume retrieval
 
-Pages are capped at **100 items** — a server-side hard max, not a default
+Pages are capped at **100 items** (25 on the resources above) — a server-side
+hard max, not a default
 (see the [pagination docs](https://apidoc.factorialhr.com/docs/pagination)).
 Passing a larger `limit` has no effect. Cursor pagination is sequential (page
 N+1 needs page N's `end_cursor`), so `all()` on a big dataset (e.g. a full
