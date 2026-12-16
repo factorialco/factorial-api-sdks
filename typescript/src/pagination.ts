@@ -18,7 +18,7 @@ export type PagedMeta = {
   has_previous_page: boolean;
   /** Whether there is a next page. */
   has_next_page: boolean;
-  /** Number of items in the current page. */
+  /** Page size applied to the request (the last page can hold fewer items). */
   limit: number;
   /** Total number of items across all pages. */
   total: number;
