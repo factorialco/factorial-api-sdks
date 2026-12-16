@@ -189,8 +189,8 @@ Two exceptions to the 100-record cursor page:
 
 ### High-volume retrieval
 
-Pages are capped at **100 items** (25 on the resources above) — a server-side
-hard max, not a default
+Pages are capped at **100 items** (25 on the resources above) — the default
+and the server-side hard max
 (see the [pagination docs](https://apidoc.factorialhr.com/docs/pagination)).
 Passing a larger `limit` has no effect. Cursor pagination is sequential (page
 N+1 needs page N's `end_cursor`), so `all()` on a big dataset (e.g. a full
