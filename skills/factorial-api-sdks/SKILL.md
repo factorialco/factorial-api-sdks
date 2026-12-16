@@ -74,13 +74,15 @@ Method naming is deterministic:
 | Custom action (e.g. `apply`)| camelCased action, e.g. `apply()`   |
 
 ```ts
-const { data } = await client.employees.employees.list();
+const { data } = await client.employees.employees.list({
+  query: { only_active: true, only_managers: false },
+});
 const created = await client.apiPublic.webhookSubscriptions.create({ /* body */ });
 ```
 
 ```python
-employees = client.employees.employee.list()
-sub = client.api_public.webhook_subscription.create(body={...})
+employees = client.employees.employees.list(only_active=True, only_managers=False)
+sub = client.api_public.webhook_subscriptions.create(body={...})
 ```
 
 Ruby follows the same shape in `snake_case`, with required params — path,
@@ -120,27 +122,75 @@ The **OAuth scope** column of `reference/sdk-methods.md` is the scope each endpo
 
 ## Pagination
 
-List endpoints return `{ data: T[], meta: { end_cursor?, has_next_page, ... } }`.
+Most list endpoints use cursor pagination (the exceptions are below). One
+request returns one page: `{ data: T[], meta }`, with at most **100 records**
+(25 on a few resources). `meta` carries
+`has_next_page`, `has_previous_page`, `start_cursor`, `end_cursor`, `total`
+(records in the whole list) and `limit` (the page size applied). The API sorts
+by id, ascending.
 
-- `list()` — one raw page
-- `paginate()` — async iterator (TS) / sync or async generator (Python)
-- `all()` (TS) / `collect_all()` (Python) — fetch every page into one array/list
+- `list()` — one page. Code that needs the whole list (to list all employees,
+  for example) must not stop here: the records after the first page are lost,
+  with no error.
+- `paginate()` — every page, one record at a time: async iterator (TS) / sync
+  generator (Python; `paginate_async()` is the async one)
+- `all()` — every page, in one array/list. In Python a resource that already
+  has an API action named `all` exposes this as `collect_all()` instead.
 - Ruby: `paginate` (lazy Enumerator, caps via `limit:`/`max_items:`) and `all`
   on every listable resource; `F::Api.paginate { |page| ... }` wraps raw calls
 
 ```ts
-for await (const emp of client.employees.employees.paginate()) { /* ... */ }
-const everyone = await client.employees.employees.all({ maxItems: 500 });
+// Every active employee: all pages, in one array
+const everyone = await client.employees.employees.all({
+  query: { only_active: true, only_managers: false },
+});
+for await (const emp of client.employees.employees.paginate({
+  query: { only_active: true, only_managers: false },
+  limit: 50,
+  maxItems: 500,
+})) { /* ... */ }
 ```
 
 ```python
-for emp in client.employees.employee.paginate(max_items=50): ...
-everyone = client.employees.employee.all()
+# Every active employee: all pages, in one list
+everyone = client.employees.employees.all(only_active=True, only_managers=False)
+for emp in client.employees.employees.paginate(
+    only_active=True, only_managers=False, limit=50, max_items=500
+): ...
 ```
+
+Pagination parameters:
+
+| Parameter | Meaning | TypeScript | Python |
+| --- | --- | --- | --- |
+| `limit` | Page size, records per request (100 at most, 25 on a few resources). It does not cap the total | `paginate` / `all`: top-level option. `list`: inside `query` | `paginate` / `all`: keyword. `list()` does not take it |
+| `maxItems` / `max_items` | Stop after this many records in total | `paginate` / `all` | `paginate` / `all` |
+| `after_id` | Cursor: return the records after it | Set by `paginate` / `all` from `meta.end_cursor`. By hand: `after_id` inside `list()`'s `query` (untyped, needs a cast) | Set by `paginate` / `all`. `list()` does not take it |
+| `before_id` | Cursor: return the records before it | Never sent by the helpers. By hand: `before_id` inside `list()`'s `query` (untyped, needs a cast) | Not available |
+
+`limit`, `after_id` and `before_id` are not in the OpenAPI spec, so the
+TypeScript `query` type does not list them (they work at runtime) and the
+Python `list()` accepts only the endpoint's own filters: it always reads the
+first page. `paginate()` and `all()` stop when `meta.has_next_page` is false,
+and a page that fails throws / raises instead of ending the list early.
+
+Two exceptions to the 100-record cursor page:
+
+- **Pages of 25 records.** Three resources return at most 25 records per
+  page, whatever `limit` asks for: `contracts.contracts`,
+  `employeeUpdates.terminations` (Python: `employee_updates.terminations`) and
+  `timeoff.allowanceStats` (Python: `timeoff.allowance_stats`). A single
+  `list()` there loses the rest after 25 records, not after 100.
+- **Lists the API does not paginate.** Some resources return every matching
+  record in one response and ignore `limit` and `after_id`. Their `meta` has
+  `paginateable: false` and a null `limit`. `attendance.shifts` is one before
+  API version 2027-04-01. `list()` loses nothing there; `all()` is still the
+  safe call, because it keeps working when such a list starts to page.
 
 ### High-volume retrieval
 
-Pages are capped at **100 items** — a server-side hard max, not a default
+Pages are capped at **100 items** (25 on the resources above) — the default
+and the server-side hard max
 (see the [pagination docs](https://apidoc.factorialhr.com/docs/pagination)).
 Passing a larger `limit` has no effect. Cursor pagination is sequential (page
 N+1 needs page N's `end_cursor`), so `all()` on a big dataset (e.g. a full
@@ -189,7 +239,7 @@ try {
 # Python
 from factorial_api_client.generated.errors import UnexpectedStatus
 try:
-    employees = client.employees.employees.list()
+    employees = client.employees.employees.list(only_active=True, only_managers=False)
 except UnexpectedStatus as e:
     print(e.status_code, e.content)
 ```
