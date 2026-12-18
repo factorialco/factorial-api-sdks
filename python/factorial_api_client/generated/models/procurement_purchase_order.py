@@ -6,6 +6,10 @@ from typing import TYPE_CHECKING, Any, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..models.procurement_purchase_order_invoicing_state import (
+    ProcurementPurchaseOrderInvoicingState,
+)
+from ..models.procurement_purchase_order_payment_state import ProcurementPurchaseOrderPaymentState
 from ..models.procurement_purchase_order_preferred_payment_method import (
     ProcurementPurchaseOrderPreferredPaymentMethod,
 )
@@ -17,9 +21,13 @@ if TYPE_CHECKING:
     from ..models.procurement_purchase_order_header_field_values_by_key_item import (
         ProcurementPurchaseOrderHeaderFieldValuesByKeyItem,
     )
+    from ..models.procurement_purchase_order_invoiced import ProcurementPurchaseOrderInvoiced
     from ..models.procurement_purchase_order_line_items_by_key_item import (
         ProcurementPurchaseOrderLineItemsByKeyItem,
     )
+    from ..models.procurement_purchase_order_paid import ProcurementPurchaseOrderPaid
+    from ..models.procurement_purchase_order_remaining import ProcurementPurchaseOrderRemaining
+    from ..models.procurement_purchase_order_sent_to_pay import ProcurementPurchaseOrderSentToPay
 
 
 T = TypeVar("T", bound="ProcurementPurchaseOrder")
@@ -72,6 +80,27 @@ class ProcurementPurchaseOrder:
     version — the same shape the update endpoint accepts: modify and send the whole set back. Rows are addressed by
     id (rows without an id are created, persisted rows missing from the set are deleted). Null for purchase orders
     without a template version. """
+    invoiced: ProcurementPurchaseOrderInvoiced | Unset = UNSET
+    """ Sum of the invoices linked to the order. Counts linked purchase invoices in the order's currency that have
+    been read (not processing); an invoice linked to several orders counts in full on each. Null in create and
+    update responses; read the order to get it. """
+    remaining: ProcurementPurchaseOrderRemaining | Unset = UNSET
+    """ Order total less invoiced, never below 0: what is still to be invoiced. Null in create and update responses;
+    read the order to get it. """
+    invoicing_state: ProcurementPurchaseOrderInvoicingState | Unset = UNSET
+    """ How much of the order total the invoices cover: not_invoiced, partially_invoiced, invoiced or over_the_order
+    (invoiced past the total, shown and not blocked). Not the order status, which does not change with it. An
+    invoice shared with another order counts in full on each, so both orders can read over_the_order without a real
+    overrun. Null in create and update responses; read the order to get it. """
+    paid: ProcurementPurchaseOrderPaid | Unset = UNSET
+    """ Sum of the counted invoices with status paid. An invoice sent to pay does not count; reverting a payment
+    lowers it. Null in create and update responses; read the order to get it. """
+    sent_to_pay: ProcurementPurchaseOrderSentToPay | Unset = UNSET
+    """ Sum of the counted invoices with status sent_to_pay: the payment is on its way. Null in create and update
+    responses; read the order to get it. """
+    payment_state: ProcurementPurchaseOrderPaymentState | Unset = UNSET
+    """ How much of what was invoiced is paid: not_paid, partially_paid or paid. Null in create and update
+    responses; read the order to get it. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -119,6 +148,30 @@ class ProcurementPurchaseOrder:
                 line_items_by_key_item = line_items_by_key_item_data.to_dict()
                 line_items_by_key.append(line_items_by_key_item)
 
+        invoiced: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.invoiced, Unset):
+            invoiced = self.invoiced.to_dict()
+
+        remaining: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.remaining, Unset):
+            remaining = self.remaining.to_dict()
+
+        invoicing_state: str | Unset = UNSET
+        if not isinstance(self.invoicing_state, Unset):
+            invoicing_state = self.invoicing_state.value if self.invoicing_state is not None else None
+
+        paid: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.paid, Unset):
+            paid = self.paid.to_dict()
+
+        sent_to_pay: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.sent_to_pay, Unset):
+            sent_to_pay = self.sent_to_pay.to_dict()
+
+        payment_state: str | Unset = UNSET
+        if not isinstance(self.payment_state, Unset):
+            payment_state = self.payment_state.value if self.payment_state is not None else None
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -148,6 +201,18 @@ class ProcurementPurchaseOrder:
             field_dict["header_field_values_by_key"] = header_field_values_by_key
         if line_items_by_key is not UNSET:
             field_dict["line_items_by_key"] = line_items_by_key
+        if invoiced is not UNSET:
+            field_dict["invoiced"] = invoiced
+        if remaining is not UNSET:
+            field_dict["remaining"] = remaining
+        if invoicing_state is not UNSET:
+            field_dict["invoicing_state"] = invoicing_state
+        if paid is not UNSET:
+            field_dict["paid"] = paid
+        if sent_to_pay is not UNSET:
+            field_dict["sent_to_pay"] = sent_to_pay
+        if payment_state is not UNSET:
+            field_dict["payment_state"] = payment_state
 
         return field_dict
 
@@ -157,8 +222,14 @@ class ProcurementPurchaseOrder:
         from ..models.procurement_purchase_order_header_field_values_by_key_item import (
             ProcurementPurchaseOrderHeaderFieldValuesByKeyItem,
         )
+        from ..models.procurement_purchase_order_invoiced import ProcurementPurchaseOrderInvoiced
         from ..models.procurement_purchase_order_line_items_by_key_item import (
             ProcurementPurchaseOrderLineItemsByKeyItem,
+        )
+        from ..models.procurement_purchase_order_paid import ProcurementPurchaseOrderPaid
+        from ..models.procurement_purchase_order_remaining import ProcurementPurchaseOrderRemaining
+        from ..models.procurement_purchase_order_sent_to_pay import (
+            ProcurementPurchaseOrderSentToPay,
         )
 
         d = dict(src_dict)
@@ -223,6 +294,48 @@ class ProcurementPurchaseOrder:
 
                 line_items_by_key.append(line_items_by_key_item)
 
+        _invoiced = d.pop("invoiced", UNSET)
+        invoiced: ProcurementPurchaseOrderInvoiced | Unset
+        if isinstance(_invoiced, Unset):
+            invoiced = UNSET
+        else:
+            invoiced = ProcurementPurchaseOrderInvoiced.from_dict(_invoiced)
+
+        _remaining = d.pop("remaining", UNSET)
+        remaining: ProcurementPurchaseOrderRemaining | Unset
+        if isinstance(_remaining, Unset):
+            remaining = UNSET
+        else:
+            remaining = ProcurementPurchaseOrderRemaining.from_dict(_remaining)
+
+        _invoicing_state = d.pop("invoicing_state", UNSET)
+        invoicing_state: ProcurementPurchaseOrderInvoicingState | Unset
+        if isinstance(_invoicing_state, Unset):
+            invoicing_state = UNSET
+        else:
+            invoicing_state = ProcurementPurchaseOrderInvoicingState(_invoicing_state) if _invoicing_state is not None else None
+
+        _paid = d.pop("paid", UNSET)
+        paid: ProcurementPurchaseOrderPaid | Unset
+        if isinstance(_paid, Unset):
+            paid = UNSET
+        else:
+            paid = ProcurementPurchaseOrderPaid.from_dict(_paid)
+
+        _sent_to_pay = d.pop("sent_to_pay", UNSET)
+        sent_to_pay: ProcurementPurchaseOrderSentToPay | Unset
+        if isinstance(_sent_to_pay, Unset):
+            sent_to_pay = UNSET
+        else:
+            sent_to_pay = ProcurementPurchaseOrderSentToPay.from_dict(_sent_to_pay)
+
+        _payment_state = d.pop("payment_state", UNSET)
+        payment_state: ProcurementPurchaseOrderPaymentState | Unset
+        if isinstance(_payment_state, Unset):
+            payment_state = UNSET
+        else:
+            payment_state = ProcurementPurchaseOrderPaymentState(_payment_state) if _payment_state is not None else None
+
         procurement_purchase_order = cls(
             id=id,
             po_number=po_number,
@@ -240,6 +353,12 @@ class ProcurementPurchaseOrder:
             po_template_version_id=po_template_version_id,
             header_field_values_by_key=header_field_values_by_key,
             line_items_by_key=line_items_by_key,
+            invoiced=invoiced,
+            remaining=remaining,
+            invoicing_state=invoicing_state,
+            paid=paid,
+            sent_to_pay=sent_to_pay,
+            payment_state=payment_state,
         )
 
         procurement_purchase_order.additional_properties = d
