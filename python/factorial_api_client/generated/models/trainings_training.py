@@ -54,6 +54,9 @@ class TrainingsTraining:
     total_participants: int
     """ Number of participants of all course's groups """
     training_attendance_status: TrainingsTrainingTrainingAttendanceStatus
+    live_session_recording_downloads_enabled: bool
+    """ Whether participants are offered to download the recordings of the course's live sessions. Instructors and
+    course managers always are """
     total_duration: float
     """ The total duration in hours and minutes of the course """
     is_mandatory: bool
@@ -126,6 +129,8 @@ class TrainingsTraining:
 
         training_attendance_status = self.training_attendance_status.value
 
+        live_session_recording_downloads_enabled = self.live_session_recording_downloads_enabled
+
         total_duration = self.total_duration
 
         is_mandatory = self.is_mandatory
@@ -183,6 +188,7 @@ class TrainingsTraining:
                 "total_training_subsidized_cost": total_training_subsidized_cost,
                 "total_participants": total_participants,
                 "training_attendance_status": training_attendance_status,
+                "live_session_recording_downloads_enabled": live_session_recording_downloads_enabled,
                 "total_duration": total_duration,
                 "is_mandatory": is_mandatory,
             }
@@ -261,6 +267,8 @@ class TrainingsTraining:
             d.pop("training_attendance_status")
         )
 
+        live_session_recording_downloads_enabled = d.pop("live_session_recording_downloads_enabled")
+
         total_duration = d.pop("total_duration")
 
         is_mandatory = d.pop("is_mandatory")
@@ -316,6 +324,7 @@ class TrainingsTraining:
             total_training_subsidized_cost=total_training_subsidized_cost,
             total_participants=total_participants,
             training_attendance_status=training_attendance_status,
+            live_session_recording_downloads_enabled=live_session_recording_downloads_enabled,
             total_duration=total_duration,
             is_mandatory=is_mandatory,
             author_employee_id=author_employee_id,

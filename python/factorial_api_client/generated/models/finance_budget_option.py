@@ -6,6 +6,7 @@ from typing import Any, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..models.finance_budget_option_budgetable_by import FinanceBudgetOptionBudgetableBy
 from ..types import UNSET, Unset
 
 T = TypeVar("T", bound="FinanceBudgetOption")
@@ -21,6 +22,8 @@ class FinanceBudgetOption:
     """ Currency of the budget option """
     legal_entity_id: str
     """ Legal entity ID of the budget option """
+    budgetable_by: FinanceBudgetOptionBudgetableBy
+    """ What the budget option is for (expenses, trainings or purchase requests) """
     description: str | Unset = UNSET
     """ Description of the budget option """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -34,6 +37,8 @@ class FinanceBudgetOption:
 
         legal_entity_id = self.legal_entity_id
 
+        budgetable_by = self.budgetable_by.value
+
         description = self.description
 
         field_dict: dict[str, Any] = {}
@@ -44,6 +49,7 @@ class FinanceBudgetOption:
                 "name": name,
                 "currency": currency,
                 "legal_entity_id": legal_entity_id,
+                "budgetable_by": budgetable_by,
             }
         )
         if description is not UNSET:
@@ -62,6 +68,8 @@ class FinanceBudgetOption:
 
         legal_entity_id = d.pop("legal_entity_id")
 
+        budgetable_by = FinanceBudgetOptionBudgetableBy(d.pop("budgetable_by"))
+
         description = d.pop("description", UNSET)
 
         finance_budget_option = cls(
@@ -69,6 +77,7 @@ class FinanceBudgetOption:
             name=name,
             currency=currency,
             legal_entity_id=legal_entity_id,
+            budgetable_by=budgetable_by,
             description=description,
         )
 
