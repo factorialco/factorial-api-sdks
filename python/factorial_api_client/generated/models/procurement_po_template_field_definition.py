@@ -30,8 +30,9 @@ class ProcurementPoTemplateFieldDefinition:
     must be one of the strings in the "options" array. Reference types point to another Factorial value. Most are
     supplied as the referenced record's id, resolved via the existing public master-data endpoints: "vendor" -> a
     Finance vendor/contact, "employee" -> an employee, "team" -> a team, "cost_center" -> a cost center, "project"
-    -> a project, "legal_entity" -> a legal entity, "tax_rate" -> a tax rate. Two are supplied as codes rather than
-    ids: "payment_method" -> a payment-method enum value, and "currency" -> an ISO 4217 currency code.
+    -> a project, "legal_entity" -> a legal entity, "tax_rate" -> a tax rate, "tax_code" -> a tax code. Two are
+    supplied as codes rather than ids: "payment_method" -> a payment-method enum value, and "currency" -> an ISO
+    4217 currency code.
      """
     predefined: bool
     """ Whether this is a system-predefined field """

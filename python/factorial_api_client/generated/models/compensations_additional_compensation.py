@@ -53,10 +53,12 @@ class CompensationsAdditionalCompensation:
     """ Date of the first payment """
     description: str | Unset = UNSET
     """ Free-text description """
-    amount: int | Unset = UNSET
-    """ Amount value (Fixed / PerWorkedDay strategies) """
-    upper_limit: int | Unset = UNSET
-    """ Upper limit (Variable strategy only) """
+    amount_scaled: int | Unset = UNSET
+    """ Amount value (Fixed / PerWorkedDay strategies), in hundredths for unit and distance concepts (2.5 km is
+    250), cents for money and minutes for time. Null when there is no amount or the concept is not found """
+    upper_limit_scaled: int | Unset = UNSET
+    """ Upper limit (Variable strategy only), in hundredths for unit and distance concepts (3.5 km is 350), cents
+    for money and minutes for time. Null when there is no upper limit or the concept is not found """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -86,9 +88,9 @@ class CompensationsAdditionalCompensation:
 
         description = self.description
 
-        amount = self.amount
+        amount_scaled = self.amount_scaled
 
-        upper_limit = self.upper_limit
+        upper_limit_scaled = self.upper_limit_scaled
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -112,10 +114,10 @@ class CompensationsAdditionalCompensation:
             field_dict["first_payment_on"] = first_payment_on
         if description is not UNSET:
             field_dict["description"] = description
-        if amount is not UNSET:
-            field_dict["amount"] = amount
-        if upper_limit is not UNSET:
-            field_dict["upper_limit"] = upper_limit
+        if amount_scaled is not UNSET:
+            field_dict["amount_scaled"] = amount_scaled
+        if upper_limit_scaled is not UNSET:
+            field_dict["upper_limit_scaled"] = upper_limit_scaled
 
         return field_dict
 
@@ -158,9 +160,9 @@ class CompensationsAdditionalCompensation:
 
         description = d.pop("description", UNSET)
 
-        amount = d.pop("amount", UNSET)
+        amount_scaled = d.pop("amount_scaled", UNSET)
 
-        upper_limit = d.pop("upper_limit", UNSET)
+        upper_limit_scaled = d.pop("upper_limit_scaled", UNSET)
 
         compensations_additional_compensation = cls(
             id=id,
@@ -176,8 +178,8 @@ class CompensationsAdditionalCompensation:
             recurrence=recurrence,
             first_payment_on=first_payment_on,
             description=description,
-            amount=amount,
-            upper_limit=upper_limit,
+            amount_scaled=amount_scaled,
+            upper_limit_scaled=upper_limit_scaled,
         )
 
         compensations_additional_compensation.additional_properties = d
