@@ -24,6 +24,9 @@ class ContractsContractVersionRequest:
     id: str | Unset = UNSET
     company_id: str | Unset = UNSET
     country: str | Unset = UNSET
+    contracts_contract_id: str | Unset = UNSET
+    """ contract identifier, refers to the /contracts/contracts endpoint. Use it to read the parent contract this
+    request changes. """
     job_title: str | Unset = UNSET
     job_catalog_level_id: str | Unset = UNSET
     job_catalog_level_name: str | Unset = UNSET
@@ -129,6 +132,8 @@ class ContractsContractVersionRequest:
         company_id = self.company_id
 
         country = self.country
+
+        contracts_contract_id = self.contracts_contract_id
 
         job_title = self.job_title
 
@@ -317,6 +322,8 @@ class ContractsContractVersionRequest:
             field_dict["company_id"] = company_id
         if country is not UNSET:
             field_dict["country"] = country
+        if contracts_contract_id is not UNSET:
+            field_dict["contracts_contract_id"] = contracts_contract_id
         if job_title is not UNSET:
             field_dict["job_title"] = job_title
         if job_catalog_level_id is not UNSET:
@@ -509,6 +516,8 @@ class ContractsContractVersionRequest:
 
         country = d.pop("country", UNSET)
 
+        contracts_contract_id = d.pop("contracts_contract_id", UNSET)
+
         job_title = d.pop("job_title", UNSET)
 
         job_catalog_level_id = d.pop("job_catalog_level_id", UNSET)
@@ -686,6 +695,7 @@ class ContractsContractVersionRequest:
             id=id,
             company_id=company_id,
             country=country,
+            contracts_contract_id=contracts_contract_id,
             job_title=job_title,
             job_catalog_level_id=job_catalog_level_id,
             job_catalog_level_name=job_catalog_level_name,

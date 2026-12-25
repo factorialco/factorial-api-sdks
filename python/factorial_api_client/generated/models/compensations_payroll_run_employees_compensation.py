@@ -32,9 +32,10 @@ class CompensationsPayrollRunEmployeesCompensation:
     """ When the record was created """
     updated_at: str
     """ When the record was last updated """
-    amount: int | Unset = UNSET
-    """ Aggregated compensation value for this concept and employee within the payroll run, in minor units. For
-    `payroll_result` records, this is the value the bookkeeper computed for that concept (e.g. net pay). """
+    amount_scaled: int | Unset = UNSET
+    """ Aggregated compensation value for this concept and employee within the payroll run, in hundredths for unit
+    and distance concepts (2.5 km is 250), cents for money and minutes for time. Null when there is no amount or the
+    concept is not found """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -54,7 +55,7 @@ class CompensationsPayrollRunEmployeesCompensation:
 
         updated_at = self.updated_at
 
-        amount = self.amount
+        amount_scaled = self.amount_scaled
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -70,8 +71,8 @@ class CompensationsPayrollRunEmployeesCompensation:
                 "updated_at": updated_at,
             }
         )
-        if amount is not UNSET:
-            field_dict["amount"] = amount
+        if amount_scaled is not UNSET:
+            field_dict["amount_scaled"] = amount_scaled
 
         return field_dict
 
@@ -96,7 +97,7 @@ class CompensationsPayrollRunEmployeesCompensation:
 
         updated_at = d.pop("updated_at")
 
-        amount = d.pop("amount", UNSET)
+        amount_scaled = d.pop("amount_scaled", UNSET)
 
         compensations_payroll_run_employees_compensation = cls(
             id=id,
@@ -107,7 +108,7 @@ class CompensationsPayrollRunEmployeesCompensation:
             amount_strategy_type=amount_strategy_type,
             created_at=created_at,
             updated_at=updated_at,
-            amount=amount,
+            amount_scaled=amount_scaled,
         )
 
         compensations_payroll_run_employees_compensation.additional_properties = d

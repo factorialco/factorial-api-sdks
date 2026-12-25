@@ -38,9 +38,10 @@ class CompensationsEmployeesCompensation:
     """ Timestamp when the compensation record was created """
     updated_at: str
     """ Timestamp when the compensation record was last updated """
-    amount: int | Unset = UNSET
-    """ Effective compensation value — the manual override when `amount_is_overwritten` is true, otherwise the
-    strategy-computed value """
+    amount_scaled: int | Unset = UNSET
+    """ Effective compensation value, in hundredths for unit and distance concepts (2.5 km is 250), cents for money
+    and minutes for time. It is the manual override when `amount_is_overwritten` is true, otherwise the strategy-
+    computed value. Null when there is no amount or the concept is not found """
     result_type: CompensationsEmployeesCompensationResultType | Unset = UNSET
     """ Record projection type (always `compensation` on this endpoint) """
     source_type: CompensationsEmployeesCompensationSourceType | Unset = UNSET
@@ -70,7 +71,7 @@ class CompensationsEmployeesCompensation:
 
         updated_at = self.updated_at
 
-        amount = self.amount
+        amount_scaled = self.amount_scaled
 
         result_type: str | Unset = UNSET
         if not isinstance(self.result_type, Unset):
@@ -100,8 +101,8 @@ class CompensationsEmployeesCompensation:
                 "updated_at": updated_at,
             }
         )
-        if amount is not UNSET:
-            field_dict["amount"] = amount
+        if amount_scaled is not UNSET:
+            field_dict["amount_scaled"] = amount_scaled
         if result_type is not UNSET:
             field_dict["result_type"] = result_type
         if source_type is not UNSET:
@@ -136,7 +137,7 @@ class CompensationsEmployeesCompensation:
 
         updated_at = d.pop("updated_at")
 
-        amount = d.pop("amount", UNSET)
+        amount_scaled = d.pop("amount_scaled", UNSET)
 
         _result_type = d.pop("result_type", UNSET)
         result_type: CompensationsEmployeesCompensationResultType | Unset
@@ -167,7 +168,7 @@ class CompensationsEmployeesCompensation:
             amount_is_overwritten=amount_is_overwritten,
             created_at=created_at,
             updated_at=updated_at,
-            amount=amount,
+            amount_scaled=amount_scaled,
             result_type=result_type,
             source_type=source_type,
             source_id=source_id,
