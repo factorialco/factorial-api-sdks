@@ -41,6 +41,11 @@ class FinanceAccountingSetting:
     """ Default account for clients. """
     default_account_for_benefits_id: str | Unset = UNSET
     """ Default account for benefits. """
+    default_account_for_rounding_differences_id: str | Unset = UNSET
+    """ Default account for rounding differences: the gap between an invoice's lines and its net amount. """
+    rounding_threshold_percentage: float | Unset = UNSET
+    """ Largest gap between an invoice's lines and its net amount, as a % of the net amount, that is booked to the
+    rounding account. From 0 to 100, with two decimals; empty or 0 means no rounding. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -71,6 +76,12 @@ class FinanceAccountingSetting:
         default_account_for_clients_id = self.default_account_for_clients_id
 
         default_account_for_benefits_id = self.default_account_for_benefits_id
+
+        default_account_for_rounding_differences_id = (
+            self.default_account_for_rounding_differences_id
+        )
+
+        rounding_threshold_percentage = self.rounding_threshold_percentage
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -106,6 +117,12 @@ class FinanceAccountingSetting:
             field_dict["default_account_for_clients_id"] = default_account_for_clients_id
         if default_account_for_benefits_id is not UNSET:
             field_dict["default_account_for_benefits_id"] = default_account_for_benefits_id
+        if default_account_for_rounding_differences_id is not UNSET:
+            field_dict["default_account_for_rounding_differences_id"] = (
+                default_account_for_rounding_differences_id
+            )
+        if rounding_threshold_percentage is not UNSET:
+            field_dict["rounding_threshold_percentage"] = rounding_threshold_percentage
 
         return field_dict
 
@@ -142,6 +159,12 @@ class FinanceAccountingSetting:
 
         default_account_for_benefits_id = d.pop("default_account_for_benefits_id", UNSET)
 
+        default_account_for_rounding_differences_id = d.pop(
+            "default_account_for_rounding_differences_id", UNSET
+        )
+
+        rounding_threshold_percentage = d.pop("rounding_threshold_percentage", UNSET)
+
         finance_accounting_setting = cls(
             id=id,
             company_id=company_id,
@@ -157,6 +180,8 @@ class FinanceAccountingSetting:
             default_account_for_sale_invoices_id=default_account_for_sale_invoices_id,
             default_account_for_clients_id=default_account_for_clients_id,
             default_account_for_benefits_id=default_account_for_benefits_id,
+            default_account_for_rounding_differences_id=default_account_for_rounding_differences_id,
+            rounding_threshold_percentage=rounding_threshold_percentage,
         )
 
         finance_accounting_setting.additional_properties = d

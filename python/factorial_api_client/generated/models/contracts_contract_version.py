@@ -12,6 +12,7 @@ from ..models.contracts_contract_version_annual_working_time_distribution import
 from ..models.contracts_contract_version_bank_holiday_treatment import (
     ContractsContractVersionBankHolidayTreatment,
 )
+from ..models.contracts_contract_version_origin import ContractsContractVersionOrigin
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -98,6 +99,12 @@ class ContractsContractVersion:
     """ the maximum amount of days the employee can work in a row. """
     min_rest_hours_in_row: int | Unset = UNSET
     """ the minimum amount of hours the employee must rest in a row. """
+    origin: ContractsContractVersionOrigin | Unset = UNSET
+    """ How the version was created. The value is evolution for an update of the conditions, promotion for a
+    promotion, or legal_entity_change for a legal entity change, including one made through the
+    /contracts/legal_entity_changes endpoint. Null when the version was created any other way, such as the first
+    version at hiring or a create through the /contracts/contract_versions endpoint, and for versions created before
+    origin was recorded in October 2026. Set once on creation and never changed. """
     es_has_teleworking_contract: bool | Unset = UNSET
     """ flag that indicates if the contract has teleworking. """
     es_cotization_group: int | Unset = UNSET
@@ -214,6 +221,10 @@ class ContractsContractVersion:
 
         min_rest_hours_in_row = self.min_rest_hours_in_row
 
+        origin: str | Unset = UNSET
+        if not isinstance(self.origin, Unset):
+            origin = self.origin.value if self.origin is not None else None
+
         es_has_teleworking_contract = self.es_has_teleworking_contract
 
         es_cotization_group = self.es_cotization_group
@@ -320,6 +331,8 @@ class ContractsContractVersion:
             field_dict["max_work_days_in_row"] = max_work_days_in_row
         if min_rest_hours_in_row is not UNSET:
             field_dict["min_rest_hours_in_row"] = min_rest_hours_in_row
+        if origin is not UNSET:
+            field_dict["origin"] = origin
         if es_has_teleworking_contract is not UNSET:
             field_dict["es_has_teleworking_contract"] = es_has_teleworking_contract
         if es_cotization_group is not UNSET:
@@ -456,6 +469,13 @@ class ContractsContractVersion:
 
         min_rest_hours_in_row = d.pop("min_rest_hours_in_row", UNSET)
 
+        _origin = d.pop("origin", UNSET)
+        origin: ContractsContractVersionOrigin | Unset
+        if isinstance(_origin, Unset):
+            origin = UNSET
+        else:
+            origin = ContractsContractVersionOrigin(_origin) if _origin is not None else None
+
         es_has_teleworking_contract = d.pop("es_has_teleworking_contract", UNSET)
 
         es_cotization_group = d.pop("es_cotization_group", UNSET)
@@ -532,6 +552,7 @@ class ContractsContractVersion:
             max_work_minutes_per_day=max_work_minutes_per_day,
             max_work_days_in_row=max_work_days_in_row,
             min_rest_hours_in_row=min_rest_hours_in_row,
+            origin=origin,
             es_has_teleworking_contract=es_has_teleworking_contract,
             es_cotization_group=es_cotization_group,
             contracts_es_tariff_group_id=contracts_es_tariff_group_id,
