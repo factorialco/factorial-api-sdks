@@ -1,0 +1,33 @@
+name: Notify factorial-code
+
+# factorial-code pins these skills to a commit (ai/skills.json there). On each push to main that
+# changes them, tell it, so its "[🧩 ai] Skills update PR" workflow opens or updates the PR that
+# moves the pin here, with the agent evals run on it.
+#
+# Needs the FACTORIAL_CODE_DISPATCH_TOKEN secret: a fine-grained token on factorialco/factorial-code
+# with only Actions: read and write, which running a workflow there requires. Not Contents: write
+# (what repository_dispatch would need), which would let this repository push branches there.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skills/**"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run factorial-code's skills update PR workflow
+        env:
+          GH_TOKEN: ${{ secrets.FACTORIAL_CODE_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::FACTORIAL_CODE_DISPATCH_TOKEN is not set: factorial-code was not told about this push. Run its \"[🧩 ai] Skills update PR\" workflow by hand."
+            exit 0
+          fi
+          gh workflow run skills-update-pr.yml --repo factorialco/factorial-code --ref main
