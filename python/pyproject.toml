@@ -35,6 +35,7 @@ dev = [
   "openapi-python-client>=0.28.4",
   "mypy>=1.11.0",
   "ruff>=0.6.0",
+  "pytest>=8.3.0",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -42,6 +43,11 @@ packages = ["factorial_api_client"]
 
 [tool.hatch.build.targets.sdist]
 include = ["factorial_api_client/"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# httpx pulls in anyio, whose unused pytest plugin triggers a deprecation warning.
+addopts = "-p no:anyio"
 
 [tool.ruff]
 line-length = 100

@@ -7,6 +7,7 @@ Steps:
   1. Fetch the OpenAPI spec from https://api.factorialhr.com/oas/?version=<date>
      (or use --spec-path for a local file).
   2. Patch invalid `type: "unknown"` fields to `type: "string"`.
+     Drop the documented error responses, so every non-2xx status raises.
   3. Bump SDK semver (--bump major|minor|patch, default: patch).
   4. Regenerate the generated layer:
        - openapi-python-client generate → factorial_api_client/generated/
@@ -58,8 +59,35 @@ def fetch_spec(spec_path: str | None, spec_url: str) -> dict:
         return json.loads(resp.read())
 
 
+def _drop_error_responses(spec: dict) -> None:
+    """
+    Remove every non-2xx response from the operations in ``spec``, in place.
+
+    openapi-python-client gives each documented status a branch that parses the
+    body and returns it, so a documented 401 comes back as an ordinary return
+    value: list() hands over an ErrorResponse, all() reads it as an empty page,
+    and a body in another shape fails with a KeyError that hides the status.
+    raise_on_unexpected_status only covers undocumented statuses. With the error
+    responses gone, every one of them raises UnexpectedStatus, which carries the
+    status code and the raw body.
+    """
+    for operations in spec.get("paths", {}).values():
+        for operation in operations.values():
+            if not isinstance(operation, dict) or "responses" not in operation:
+                continue
+            operation["responses"] = {
+                status: response
+                for status, response in operation["responses"].items()
+                if str(status).startswith("2")
+            }
+
+
 def patch_spec(spec: dict) -> dict:
-    """Replace all type: 'unknown' with type: 'string' recursively."""
+    """Return a copy of ``spec`` with the patches the Python generator needs.
+
+    - ``type: "unknown"`` becomes ``type: "string"``.
+    - Only 2xx responses stay documented (see ``_drop_error_responses``).
+    """
     def _fix(obj):
         if isinstance(obj, dict):
             if obj.get("type") == "unknown":
@@ -72,6 +100,7 @@ def patch_spec(spec: dict) -> dict:
     import copy
     spec = copy.deepcopy(spec)
     _fix(spec)
+    _drop_error_responses(spec)
     return spec
 
 
@@ -339,7 +368,7 @@ def main() -> None:
     new_spec = fetch_spec(args.spec_path, spec_url)
 
     # 2. Patch
-    print("Step 2: Patch spec (type: unknown → string)")
+    print("Step 2: Patch spec (type: unknown → string, drop error responses)")
     patched_spec = patch_spec(new_spec)
 
     # 3. Bump SDK semver (or use an explicit --set-version)

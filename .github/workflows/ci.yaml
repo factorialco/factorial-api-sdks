@@ -1,12 +1,12 @@
 name: "CI"
 
 # Runs the checks contributors are asked to run locally, so a PR cannot land
-# with a red suite. Ruby and TypeScript for now: the Python SDK has no test job
-# yet.
+# with a red suite.
 
 on:
   pull_request:
     paths:
+      - "python/**"
       - "ruby/**"
       - "typescript/**"
       - ".github/workflows/ci.yaml"
@@ -14,6 +14,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "python/**"
       - "ruby/**"
       - "typescript/**"
       - ".github/workflows/ci.yaml"
@@ -23,6 +24,35 @@ permissions:
   contents: read
 
 jobs:
+  python:
+    name: "[🐍 PYTHON] Type-check, lint and tests"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./python
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+
+      - name: Type-check
+        run: uv run mypy factorial_api_client/ tests/
+
+      - name: Run Ruff
+        run: uv run ruff check factorial_api_client/ tests/
+
+      - name: Run tests
+        run: uv run pytest
+
   ruby:
     name: "[💎 RUBY] Specs and RuboCop"
     runs-on: ubuntu-latest

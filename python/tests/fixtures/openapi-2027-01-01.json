@@ -1,0 +1,1071 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Factorial API",
+    "description": "",
+    "version": "2027-01-01"
+  },
+  "servers": [
+    {
+      "url": "https://api.factorialhr.com",
+      "description": "Production server"
+    },
+    {
+      "url": "https://api.demo.factorial.dev",
+      "description": "Demo server (deprecated)"
+    },
+    {
+      "url": "https://api.eu2.demo.factorial.dev",
+      "description": "Demo server"
+    }
+  ],
+  "security": [
+    {
+      "oauth2": []
+    }
+  ],
+  "webhooks": {
+    "Webhooks > ApiPublic > WebhookSubscription > Creates": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "description": "Subscription_type: `api_public/webhook_subscription/create`",
+        "deprecated": false,
+        "summary": "ApiPublic > WebhookSubscription > Creates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Return a 200 status to indicate that the data was received successfully"
+          }
+        },
+        "requestBody": {
+          "description": "Callback payload",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api_public_webhook_subscription"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/2027-01-01/resources/api_public/credentials": {
+      "get": {
+        "tags": [
+          "ApiPublic > Credential"
+        ],
+        "security": [
+          {
+            "oauth2": []
+          },
+          {
+            "apikey": []
+          }
+        ],
+        "description": "Reads all Credentials",
+        "summary": "Reads all Credentials",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/api_public_credential"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/_paged_index_meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/api/2027-01-01/resources/api_public/webhook_subscriptions": {
+      "get": {
+        "tags": [
+          "ApiPublic > WebhookSubscription"
+        ],
+        "security": [
+          {
+            "oauth2": []
+          },
+          {
+            "apikey": []
+          }
+        ],
+        "description": "Reads all Webhook subscriptions",
+        "summary": "Reads all Webhook subscriptions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Identifier of the webhook subscription",
+              "example": "1"
+            },
+            "description": "Identifier of the webhook subscription",
+            "example": "1"
+          },
+          {
+            "name": "company_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Company identifier of the webhook subscription",
+              "example": "1"
+            },
+            "description": "Company identifier of the webhook subscription",
+            "example": "1"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Type of the webhook subscription",
+              "example": "ats/job_posting/create"
+            },
+            "description": "Type of the webhook subscription",
+            "example": "ats/job_posting/create"
+          },
+          {
+            "name": "enabled",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "description": "List only enabled webhook subscriptions",
+              "example": true
+            },
+            "description": "List only enabled webhook subscriptions",
+            "example": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/api_public_webhook_subscription"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/_paged_index_meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ApiPublic > WebhookSubscription"
+        ],
+        "security": [
+          {
+            "oauth2": []
+          },
+          {
+            "apikey": []
+          }
+        ],
+        "description": "Creates a Webhook subscription",
+        "summary": "Creates a Webhook subscription",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "CREATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api_public_webhook_subscription"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "subscription_type",
+                  "target_url",
+                  "company_id"
+                ],
+                "properties": {
+                  "subscription_type": {
+                    "type": "string",
+                    "description": "Type of the webhook subscription",
+                    "example": "ats/job_posting/create"
+                  },
+                  "target_url": {
+                    "type": "string",
+                    "description": "URL where the webhook payload will be sent",
+                    "example": "https://webhook.site/"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Name of the webhook subscription",
+                    "example": "Webhook subscription of a job posting created"
+                  },
+                  "challenge": {
+                    "type": "string",
+                    "description": "String to verify the subscription",
+                    "example": "2bca4e6d-9aaf-4f11-9e5d"
+                  },
+                  "company_id": {
+                    "type": "string",
+                    "description": "Company identifier of the webhook subscription",
+                    "example": "1"
+                  },
+                  "enabled": {
+                    "type": "boolean",
+                    "description": "Boolean to enable/disable the subscription",
+                    "example": true
+                  },
+                  "api_version": {
+                    "type": "string",
+                    "description": "API version of the webhook subscription that determines the schema of the payload",
+                    "enum": [
+                      "2026-01-01",
+                      "2026-04-01",
+                      "2026-07-01",
+                      "2026-10-01",
+                      "2027-01-01"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/2027-01-01/resources/api_public/webhook_subscriptions/{id}": {
+      "get": {
+        "tags": [
+          "ApiPublic > WebhookSubscription"
+        ],
+        "security": [
+          {
+            "oauth2": []
+          },
+          {
+            "apikey": []
+          }
+        ],
+        "description": "Reads a single Webhook subscription",
+        "summary": "Reads a single Webhook subscription",
+        "parameters": [
+          {
+            "name": "id",
+            "example": "1",
+            "description": "Identifier of the webhook subscription",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api_public_webhook_subscription"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ApiPublic > WebhookSubscription"
+        ],
+        "security": [
+          {
+            "oauth2": []
+          },
+          {
+            "apikey": []
+          }
+        ],
+        "description": "Updates a Webhook subscription",
+        "summary": "Updates a Webhook subscription",
+        "parameters": [
+          {
+            "name": "id",
+            "example": "1",
+            "description": "Identifier of the webhook subscription",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api_public_webhook_subscription"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Identifier of the webhook subscription",
+                    "example": "1"
+                  },
+                  "target_url": {
+                    "type": "string",
+                    "description": "URL where the webhook payload will be sent",
+                    "example": "https://webhook.site/"
+                  },
+                  "subscription_type": {
+                    "type": "string",
+                    "description": "Type of the webhook subscription",
+                    "example": "ats/job_posting/create"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Name of the webhook subscription",
+                    "example": "Webhook subscription of a job posting created"
+                  },
+                  "challenge": {
+                    "type": "string",
+                    "description": "String to verify the subscription",
+                    "example": "2bca4e6d-9aaf-4f11-9e5d"
+                  },
+                  "enabled": {
+                    "type": "boolean",
+                    "description": "Boolean to enable/disable the subscription",
+                    "example": true
+                  },
+                  "api_version": {
+                    "type": "string",
+                    "description": "API version of the webhook subscription that determines the schema of the payload",
+                    "enum": [
+                      "2026-01-01",
+                      "2026-04-01",
+                      "2026-07-01",
+                      "2026-10-01",
+                      "2027-01-01"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ApiPublic > WebhookSubscription"
+        ],
+        "security": [
+          {
+            "oauth2": []
+          },
+          {
+            "apikey": []
+          }
+        ],
+        "description": "Deletes a Webhook subscription",
+        "summary": "Deletes a Webhook subscription",
+        "parameters": [
+          {
+            "name": "id",
+            "example": "1",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api_public_webhook_subscription"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "api_public_credential": {
+        "type": "object",
+        "required": [
+          "company_id",
+          "id",
+          "employee_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "string",
+            "description": "company id for all kind of accesses",
+            "example": "1"
+          },
+          "id": {
+            "type": "string",
+            "description": "id of the credential prefixed by the type of credential",
+            "example": "access-1"
+          },
+          "email": {
+            "type": "string",
+            "description": "Only for Access Oauth token",
+            "example": "test@factorial.co"
+          },
+          "login_email": {
+            "type": "string",
+            "description": "Only for Access Oauth token",
+            "example": "test@factorial.co"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "first_name": {
+            "type": "string",
+            "description": "Only for Access Oauth token",
+            "example": "Hellen"
+          },
+          "last_name": {
+            "type": "string",
+            "description": "Only for Access Oauth token",
+            "example": "Smith"
+          },
+          "employee_id": {
+            "type": "string",
+            "description": "Id for hte employee related. Only for Access Oauth token",
+            "example": "1"
+          },
+          "role": {
+            "type": "string",
+            "description": "Employee role in the Company. Only for Access Oauth token",
+            "example": "Smith"
+          },
+          "gdpr_tos": {
+            "type": "boolean",
+            "description": "Only for Company Oauth or API key",
+            "example": "General Data Protection Regulation Terms of Service acceptance"
+          },
+          "legal_name": {
+            "type": "string",
+            "description": "Only for Company Oauth or API key",
+            "example": "Company legal name"
+          },
+          "locale": {
+            "type": "string",
+            "description": "Only for Company Oauth or API key",
+            "example": "Company locale"
+          },
+          "logo": {
+            "type": "string",
+            "description": "Only for Company Oauth or API key",
+            "example": "Thumbnail companylogo url"
+          },
+          "name": {
+            "type": "string",
+            "description": "Only for Company Oauth or API key",
+            "example": "Company name"
+          },
+          "onboarded_on": {
+            "type": "string",
+            "description": "Only for Company Oauth or API key",
+            "example": "Factorial onboarding date"
+          },
+          "subscription_plan": {
+            "type": "string",
+            "description": "Only for Company Oauth or API key",
+            "example": "Company subscription plan"
+          },
+          "tin": {
+            "type": "string",
+            "description": "Only for Company Oauth or API key",
+            "example": "Company tax identification number"
+          },
+          "to_be_deleted": {
+            "type": "string",
+            "description": "Only for Company Oauth or API key",
+            "example": "Company deletion date"
+          },
+          "tos": {
+            "type": "boolean",
+            "description": "Only for Company Oauth or API key",
+            "example": "Terms of Service acceptance"
+          }
+        }
+      },
+      "_paged_index_meta": {
+        "type": "object",
+        "required": [
+          "has_previous_page",
+          "has_next_page",
+          "limit",
+          "total"
+        ],
+        "properties": {
+          "start_cursor": {
+            "type": "string"
+          },
+          "end_cursor": {
+            "type": "string"
+          },
+          "has_previous_page": {
+            "type": "boolean"
+          },
+          "has_next_page": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "errors"
+        ],
+        "properties": {
+          "errors": {
+            "type": "array",
+            "description": "The failures that produced this response. Never empty.",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "message",
+                "field"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "What went wrong, stable across releases and safe to branch on. `unknown_error` means the failure carries no classification yet.",
+                  "enum": [
+                    "forbidden",
+                    "invalid_state",
+                    "malformed_request",
+                    "malformed_resource",
+                    "missing_resource",
+                    "payment_required",
+                    "service_unreachable",
+                    "unauthorized",
+                    "unknown_error",
+                    "validation_failed"
+                  ]
+                },
+                "message": {
+                  "type": "string",
+                  "description": "The failure in words, for a human reader. Wording can change at any time, so do not match on it."
+                },
+                "field": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The request field the failure belongs to, or null when the failure belongs to the request as a whole."
+                }
+              }
+            }
+          }
+        }
+      },
+      "api_public_webhook_subscription": {
+        "type": "object",
+        "required": [
+          "id",
+          "target_url",
+          "type",
+          "company_id",
+          "enabled",
+          "api_version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identifier of the webhook subscription",
+            "example": "1"
+          },
+          "target_url": {
+            "type": "string",
+            "description": "URL where the webhook payload will be sent",
+            "example": "https://webhook.site/"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of the webhook subscription",
+            "example": "ats/job_posting/create"
+          },
+          "company_id": {
+            "type": "string",
+            "description": "Company identifier of the webhook subscription",
+            "example": "1"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the webhook subscription",
+            "example": "Webhook subscription of a job posting created"
+          },
+          "challenge": {
+            "type": "string",
+            "description": "String to verify the subscription",
+            "example": "2bca4e6d-9aaf-4f11-9e5d"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Boolean to enable/disable the subscription",
+            "example": true
+          },
+          "api_version": {
+            "type": "string",
+            "description": "API version of the webhook subscription that determines the schema of the payload",
+            "example": "2026-10-01"
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Bad Request (malformed_request)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Unauthorized (unauthorized)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "PaymentRequired": {
+        "description": "Payment Required (payment_required)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Forbidden (forbidden)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Not Found (missing_resource)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Conflict (invalid_state)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Gone": {
+        "description": "Gone",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "UnprocessableEntity": {
+        "description": "Unprocessable Entity (default, validation_failed)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "PreconditionRequired": {
+        "description": "Precondition Required",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "Internal Server Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "BadGateway": {
+        "description": "Bad Gateway (malformed_resource)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "GatewayTimeout": {
+        "description": "Gateway Timeout (service_unreachable)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "oauth2": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://id.factorialhr.com/oauth/authorize",
+            "tokenUrl": "https://id.factorialhr.com/api/oauth/token",
+            "refreshUrl": "https://id.factorialhr.com/api/oauth/token",
+            "scopes": {
+              "read": "Required for all operations",
+              "write": "Required for write operations",
+              "approvals": "Access to approvals",
+              "banking": "Access to banking",
+              "company_holidays": "Access to company holidays",
+              "company_legal_entities": "Access to company legal entities",
+              "company_locations": "Access to company locations",
+              "compensations": "Access to compensations",
+              "contracts": "Access to contracts",
+              "custom_fields": "Access to custom fields",
+              "documents": "Access to documents",
+              "employee_updates": "Access to employee updates",
+              "employees": "Access to employees",
+              "expenses": "Access to expenses",
+              "finance": "Access to finance",
+              "integrations": "Access to integrations",
+              "it_management": "Access to it management",
+              "job_catalog": "Access to job catalog",
+              "marketplace": "Access to marketplace",
+              "messaging": "Access to messaging",
+              "payroll": "Access to payroll",
+              "payroll_supplements": "Access to payroll supplements",
+              "performance": "Access to performance",
+              "posts": "Access to posts",
+              "processes": "Access to processes",
+              "project_management_expenses": "Access to project management expenses",
+              "project_management_projects": "Access to project management projects",
+              "project_management_time": "Access to project management time",
+              "recruitment": "Access to recruitment",
+              "shift_management": "Access to shift management",
+              "tasks": "Access to tasks",
+              "time_off": "Access to time off",
+              "time_tracking": "Access to time tracking",
+              "trainings": "Access to trainings"
+            }
+          }
+        }
+      },
+      "apikey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key"
+      }
+    }
+  }
+}
