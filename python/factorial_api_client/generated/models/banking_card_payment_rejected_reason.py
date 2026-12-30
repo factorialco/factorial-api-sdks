@@ -14,6 +14,7 @@ class BankingCardPaymentRejectedReason(str, Enum):
     CARD_CANCELED = "card_canceled"
     CARD_EXPIRED = "card_expired"
     CARD_INACTIVE = "card_inactive"
+    CARD_LIMIT_EXCEEDED = "card_limit_exceeded"
     INCORRECT_CVC = "incorrect_cvc"
     INCORRECT_EXPIRY = "incorrect_expiry"
     INSECURE_AUTHORIZATION_METHOD = "insecure_authorization_method"
