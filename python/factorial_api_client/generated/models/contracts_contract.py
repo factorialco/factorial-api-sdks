@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -24,8 +24,8 @@ class ContractsContract:
     """ ID of the company that owns the contract """
     legal_entity_id: str
     """ ID of the legal entity the employee is contracted under """
-    starts_on: str
-    """ contract start date """
+    starts_on: None | str
+    """ Contract start date. Returns null when the viewer cannot see it. """
     is_discontinuous: bool
     """ Whether this is a discontinuous (intermittent) contract """
     schedule: ContractsContractSchedule
@@ -45,6 +45,7 @@ class ContractsContract:
 
         legal_entity_id = self.legal_entity_id
 
+        starts_on: None | str
         starts_on = self.starts_on
 
         is_discontinuous = self.is_discontinuous
@@ -85,7 +86,12 @@ class ContractsContract:
 
         legal_entity_id = d.pop("legal_entity_id")
 
-        starts_on = d.pop("starts_on")
+        def _parse_starts_on(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        starts_on = _parse_starts_on(d.pop("starts_on"))
 
         is_discontinuous = d.pop("is_discontinuous")
 

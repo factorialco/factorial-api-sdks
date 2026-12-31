@@ -86,6 +86,10 @@ class PayrollEmployeesGermanEmployeeDatum:
     """ Highest level of education of the employee. 0: No specification, 1: Without school qualification, 2:
     Secondary school diploma, 3: Intermediate school diploma or equivalent, 4: High school diploma/vocational
     diploma, 9: Qualification unknown """
+    payment_method: str | Unset = UNSET
+    """ DATEV payment method code. 0: No payment, 1: Check, 4: Cash payment, 5: SEPA """
+    academic_title: str | Unset = UNSET
+    """ Academic title shown before the employee's name, at most 20 characters """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -140,6 +144,10 @@ class PayrollEmployeesGermanEmployeeDatum:
         highest_level_of_professional_training = self.highest_level_of_professional_training
 
         highest_level_of_education = self.highest_level_of_education
+
+        payment_method = self.payment_method
+
+        academic_title = self.academic_title
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -207,6 +215,10 @@ class PayrollEmployeesGermanEmployeeDatum:
             )
         if highest_level_of_education is not UNSET:
             field_dict["highest_level_of_education"] = highest_level_of_education
+        if payment_method is not UNSET:
+            field_dict["payment_method"] = payment_method
+        if academic_title is not UNSET:
+            field_dict["academic_title"] = academic_title
 
         return field_dict
 
@@ -269,6 +281,10 @@ class PayrollEmployeesGermanEmployeeDatum:
 
         highest_level_of_education = d.pop("highest_level_of_education", UNSET)
 
+        payment_method = d.pop("payment_method", UNSET)
+
+        academic_title = d.pop("academic_title", UNSET)
+
         payroll_employees_german_employee_datum = cls(
             id=id,
             employee_id=employee_id,
@@ -295,6 +311,8 @@ class PayrollEmployeesGermanEmployeeDatum:
             personnel_leasing=personnel_leasing,
             highest_level_of_professional_training=highest_level_of_professional_training,
             highest_level_of_education=highest_level_of_education,
+            payment_method=payment_method,
+            academic_title=academic_title,
         )
 
         payroll_employees_german_employee_datum.additional_properties = d

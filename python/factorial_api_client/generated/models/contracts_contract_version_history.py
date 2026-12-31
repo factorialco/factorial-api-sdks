@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -17,8 +17,9 @@ class ContractsContractVersionHistory:
     """ identifier for the contract version history. """
     employee_id: str
     """ employee identifier, refers to /employees/employees endpoint. """
-    effective_on: str
-    """ the day the specific contract starts, in case of hiring the same than starts_on. """
+    effective_on: None | str
+    """ The date when this version takes effect. For the hiring version, this is the contract start date. Returns
+    null when the viewer cannot see this date. """
     has_payroll: bool
     """ boolean that indicates if the employee asociated to this contract belongs to a payroll policy. """
     original_contract_version_id: str
@@ -134,6 +135,7 @@ class ContractsContractVersionHistory:
 
         employee_id = self.employee_id
 
+        effective_on: None | str
         effective_on = self.effective_on
 
         has_payroll = self.has_payroll
@@ -357,7 +359,12 @@ class ContractsContractVersionHistory:
 
         employee_id = d.pop("employee_id")
 
-        effective_on = d.pop("effective_on")
+        def _parse_effective_on(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        effective_on = _parse_effective_on(d.pop("effective_on"))
 
         has_payroll = d.pop("has_payroll")
 
