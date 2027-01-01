@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.finance_contact_preferred_payment_method import FinanceContactPreferredPaymentMethod
+from ..models.finance_contact_status import FinanceContactStatus
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -26,6 +27,8 @@ class FinanceContact:
     """ The address object containing street, city, etc. """
     updated_at: str
     """ Timestamp when the Contact was last updated. """
+    legal_entity_ids: list[str]
+    """ Legal entity IDs the Contact (vendor) belongs to. Empty means all of the company's legal entities. """
     legal_name: str | Unset = UNSET
     """ The official or legal name of the Contact. """
     tax_id: str | Unset = UNSET
@@ -44,6 +47,9 @@ class FinanceContact:
     """ The email of the Contact. """
     phone_number: str | Unset = UNSET
     """ The phone number of the Contact. """
+    status: FinanceContactStatus | Unset = UNSET
+    """ Vendor status of the Contact: draft (created), onboarding (waiting for a vendor manager to confirm it),
+    active (confirmed) or archived (no longer used). Null when the Contact has not been given one yet. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -54,6 +60,8 @@ class FinanceContact:
         address = self.address.to_dict()
 
         updated_at = self.updated_at
+
+        legal_entity_ids = self.legal_entity_ids
 
         legal_name = self.legal_name
 
@@ -75,6 +83,10 @@ class FinanceContact:
 
         phone_number = self.phone_number
 
+        status: str | Unset = UNSET
+        if not isinstance(self.status, Unset):
+            status = self.status.value if self.status is not None else None
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -83,6 +95,7 @@ class FinanceContact:
                 "name": name,
                 "address": address,
                 "updated_at": updated_at,
+                "legal_entity_ids": legal_entity_ids,
             }
         )
         if legal_name is not UNSET:
@@ -103,6 +116,8 @@ class FinanceContact:
             field_dict["email"] = email
         if phone_number is not UNSET:
             field_dict["phone_number"] = phone_number
+        if status is not UNSET:
+            field_dict["status"] = status
 
         return field_dict
 
@@ -118,6 +133,8 @@ class FinanceContact:
         address = FinanceContactAddress.from_dict(d.pop("address"))
 
         updated_at = d.pop("updated_at")
+
+        legal_entity_ids = cast(list[str], d.pop("legal_entity_ids"))
 
         legal_name = d.pop("legal_name", UNSET)
 
@@ -144,11 +161,19 @@ class FinanceContact:
 
         phone_number = d.pop("phone_number", UNSET)
 
+        _status = d.pop("status", UNSET)
+        status: FinanceContactStatus | Unset
+        if isinstance(_status, Unset):
+            status = UNSET
+        else:
+            status = FinanceContactStatus(_status) if _status is not None else None
+
         finance_contact = cls(
             id=id,
             name=name,
             address=address,
             updated_at=updated_at,
+            legal_entity_ids=legal_entity_ids,
             legal_name=legal_name,
             tax_id=tax_id,
             external_id=external_id,
@@ -158,6 +183,7 @@ class FinanceContact:
             website=website,
             email=email,
             phone_number=phone_number,
+            status=status,
         )
 
         finance_contact.additional_properties = d

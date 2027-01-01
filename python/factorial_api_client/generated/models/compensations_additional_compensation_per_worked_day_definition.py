@@ -14,8 +14,9 @@ T = TypeVar("T", bound="CompensationsAdditionalCompensationPerWorkedDayDefinitio
 @_attrs_define
 class CompensationsAdditionalCompensationPerWorkedDayDefinition:
     """Definition object populated for PerWorkedDay strategies. Carries `calculation_source`, `reference_time`,
-    `minimum_amount_of_hours_in_minutes`, `work_locations`, `timeoff_leave_type_ids`, and `eligible_days`. `null` for
-    Fixed / Variable strategies.
+    `minimum_amount_of_hours_in_minutes`, `work_locations`, `timeoff_leave_type_ids`, `eligible_days`, and
+    `day_threshold`. `null` for Fixed / Variable strategies. `day_threshold` is one of `minimum_hours`, `full_day`,
+    `half_day` and is always returned on read.
 
     """
 
@@ -25,6 +26,7 @@ class CompensationsAdditionalCompensationPerWorkedDayDefinition:
     work_locations: list[str] | Unset = UNSET
     timeoff_leave_type_ids: list[str] | Unset = UNSET
     eligible_days: list[str] | Unset = UNSET
+    day_threshold: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -46,6 +48,8 @@ class CompensationsAdditionalCompensationPerWorkedDayDefinition:
         if not isinstance(self.eligible_days, Unset):
             eligible_days = self.eligible_days
 
+        day_threshold = self.day_threshold
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -62,6 +66,8 @@ class CompensationsAdditionalCompensationPerWorkedDayDefinition:
             field_dict["timeoff_leave_type_ids"] = timeoff_leave_type_ids
         if eligible_days is not UNSET:
             field_dict["eligible_days"] = eligible_days
+        if day_threshold is not UNSET:
+            field_dict["day_threshold"] = day_threshold
 
         return field_dict
 
@@ -80,6 +86,8 @@ class CompensationsAdditionalCompensationPerWorkedDayDefinition:
 
         eligible_days = cast(list[str], d.pop("eligible_days", UNSET))
 
+        day_threshold = d.pop("day_threshold", UNSET)
+
         compensations_additional_compensation_per_worked_day_definition = cls(
             calculation_source=calculation_source,
             reference_time=reference_time,
@@ -87,6 +95,7 @@ class CompensationsAdditionalCompensationPerWorkedDayDefinition:
             work_locations=work_locations,
             timeoff_leave_type_ids=timeoff_leave_type_ids,
             eligible_days=eligible_days,
+            day_threshold=day_threshold,
         )
 
         compensations_additional_compensation_per_worked_day_definition.additional_properties = d

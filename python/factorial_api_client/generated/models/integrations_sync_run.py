@@ -6,6 +6,9 @@ from typing import TYPE_CHECKING, Any, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..models.integrations_sync_run_accepted_syncable_types import (
+    IntegrationsSyncRunAcceptedSyncableTypes,
+)
 from ..models.integrations_sync_run_status import IntegrationsSyncRunStatus
 from ..types import UNSET, Unset
 
@@ -31,8 +34,13 @@ class IntegrationsSyncRun:
     """ Identifier of the company """
     integration_uuid: str
     """ UUID of the marketplace integration """
+    accepted_syncable_types: IntegrationsSyncRunAcceptedSyncableTypes
+    """ Types of the records the sync run is for, as the syncable items name them. Empty when the run was opened
+    through the public API, which leaves the choice to the integration. """
     finished_at: str | Unset = UNSET
     """ Timestamp when the sync run finished """
+    access_id: str | Unset = UNSET
+    """ Identifier of the access that started the sync run. Null when no one started it, as in scheduled runs. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -48,7 +56,11 @@ class IntegrationsSyncRun:
 
         integration_uuid = self.integration_uuid
 
+        accepted_syncable_types = self.accepted_syncable_types.value
+
         finished_at = self.finished_at
+
+        access_id = self.access_id
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -60,10 +72,13 @@ class IntegrationsSyncRun:
                 "context": context,
                 "company_id": company_id,
                 "integration_uuid": integration_uuid,
+                "accepted_syncable_types": accepted_syncable_types,
             }
         )
         if finished_at is not UNSET:
             field_dict["finished_at"] = finished_at
+        if access_id is not UNSET:
+            field_dict["access_id"] = access_id
 
         return field_dict
 
@@ -84,7 +99,13 @@ class IntegrationsSyncRun:
 
         integration_uuid = d.pop("integration_uuid")
 
+        accepted_syncable_types = IntegrationsSyncRunAcceptedSyncableTypes(
+            d.pop("accepted_syncable_types")
+        )
+
         finished_at = d.pop("finished_at", UNSET)
+
+        access_id = d.pop("access_id", UNSET)
 
         integrations_sync_run = cls(
             id=id,
@@ -93,7 +114,9 @@ class IntegrationsSyncRun:
             context=context,
             company_id=company_id,
             integration_uuid=integration_uuid,
+            accepted_syncable_types=accepted_syncable_types,
             finished_at=finished_at,
+            access_id=access_id,
         )
 
         integrations_sync_run.additional_properties = d

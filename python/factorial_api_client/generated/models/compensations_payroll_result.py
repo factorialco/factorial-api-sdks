@@ -33,9 +33,10 @@ class CompensationsPayrollResult:
     """ Timestamp when the payroll_result row was created """
     updated_at: str
     """ Timestamp when the payroll_result row was last updated """
-    amount: int | Unset = UNSET
-    """ Effective compensation value — the manual override when `amount_is_overwritten` is true, otherwise the
-    strategy-computed value """
+    amount_scaled: int | Unset = UNSET
+    """ Effective compensation value, in hundredths for unit and distance concepts (2.5 km is 250), cents for money
+    and minutes for time. It is the manual override when `amount_is_overwritten` is true, otherwise the strategy-
+    computed value. Null when there is no amount or the concept is not found """
     source_type: CompensationsPayrollResultSourceType | Unset = UNSET
     """ Source type discriminator (null for rows imported through the bulk_create endpoint) """
     source_id: str | Unset = UNSET
@@ -59,7 +60,7 @@ class CompensationsPayrollResult:
 
         updated_at = self.updated_at
 
-        amount = self.amount
+        amount_scaled = self.amount_scaled
 
         source_type: str | Unset = UNSET
         if not isinstance(self.source_type, Unset):
@@ -81,8 +82,8 @@ class CompensationsPayrollResult:
                 "updated_at": updated_at,
             }
         )
-        if amount is not UNSET:
-            field_dict["amount"] = amount
+        if amount_scaled is not UNSET:
+            field_dict["amount_scaled"] = amount_scaled
         if source_type is not UNSET:
             field_dict["source_type"] = source_type
         if source_id is not UNSET:
@@ -111,7 +112,7 @@ class CompensationsPayrollResult:
 
         updated_at = d.pop("updated_at")
 
-        amount = d.pop("amount", UNSET)
+        amount_scaled = d.pop("amount_scaled", UNSET)
 
         _source_type = d.pop("source_type", UNSET)
         source_type: CompensationsPayrollResultSourceType | Unset
@@ -131,7 +132,7 @@ class CompensationsPayrollResult:
             amount_is_overwritten=amount_is_overwritten,
             created_at=created_at,
             updated_at=updated_at,
-            amount=amount,
+            amount_scaled=amount_scaled,
             source_type=source_type,
             source_id=source_id,
         )

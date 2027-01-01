@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -12,6 +12,7 @@ from ..models.contracts_contract_version_annual_working_time_distribution import
 from ..models.contracts_contract_version_bank_holiday_treatment import (
     ContractsContractVersionBankHolidayTreatment,
 )
+from ..models.contracts_contract_version_origin import ContractsContractVersionOrigin
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -27,8 +28,9 @@ class ContractsContractVersion:
     """ identifier for company. """
     employee_id: str
     """ employee identifier, refers to /employees/employees endpoint. """
-    effective_on: str
-    """ the day the specific contract starts, in case of hiring the same than starts_on. """
+    effective_on: None | str
+    """ The date when this version takes effect. For the hiring version, this is the contract start date. Returns
+    null when the viewer cannot see this date. """
     has_payroll: bool
     """ boolean that indicates if the employee asociated to this contract belongs to a payroll policy. """
     bank_holiday_treatment: ContractsContractVersionBankHolidayTreatment
@@ -65,7 +67,8 @@ class ContractsContractVersion:
     """ when the trial period ends. If there is no date, it means that the employee has never been in trial. This
     date is not related with the end date of a contract. """
     salary_amount: int | Unset = UNSET
-    """ the amount of money the employee earns in cents. """
+    """ the amount of money the employee earns in cents. When adding a salary to a contract that previously had
+    none, both salary_amount and salary_frequency must be provided together. """
     salary_currency: str | Unset = UNSET
     """ the currency of the salary amount, inherited from the governing legal entity. """
     salary_frequency: str | Unset = UNSET
@@ -98,6 +101,12 @@ class ContractsContractVersion:
     """ the maximum amount of days the employee can work in a row. """
     min_rest_hours_in_row: int | Unset = UNSET
     """ the minimum amount of hours the employee must rest in a row. """
+    origin: ContractsContractVersionOrigin | Unset = UNSET
+    """ how the version was created. The value is evolution for an update of the conditions, promotion for a
+    promotion, or legal_entity_change for a legal entity change, including one made through the
+    /contracts/legal_entity_changes endpoint. Null when the version was created any other way, such as the first
+    version at hiring or a create through the /contracts/contract_versions endpoint, and for versions created before
+    origin was recorded in October 2026. Set once on creation and never changed. """
     es_has_teleworking_contract: bool | Unset = UNSET
     """ flag that indicates if the contract has teleworking. """
     es_cotization_group: int | Unset = UNSET
@@ -141,6 +150,18 @@ class ContractsContractVersion:
     endpoint. """
     pt_contract_type_id: str | Unset = UNSET
     """ contract type identifier. """
+    termination_type_description: None | str | Unset = UNSET
+    """ Description of the termination type for the reported end. The public API returns null without history, a
+    matching approved value or access to both date and reason. """
+    termination_reason_type: None | str | Unset = UNSET
+    """ Category of the termination reason. The public API returns null without history, a matching approved value
+    or access to both date and reason. """
+    termination_reason: None | str | Unset = UNSET
+    """ Reason for the reported contract end date. The public API returns null without history, a matching approved
+    value or access to both date and reason. """
+    termination_observations: None | str | Unset = UNSET
+    """ Notes about the termination. The public API returns null without history, a matching approved value or
+    access to both date and reason. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -148,6 +169,7 @@ class ContractsContractVersion:
 
         employee_id = self.employee_id
 
+        effective_on: None | str
         effective_on = self.effective_on
 
         has_payroll = self.has_payroll
@@ -214,6 +236,10 @@ class ContractsContractVersion:
 
         min_rest_hours_in_row = self.min_rest_hours_in_row
 
+        origin: str | Unset = UNSET
+        if not isinstance(self.origin, Unset):
+            origin = self.origin.value if self.origin is not None else None
+
         es_has_teleworking_contract = self.es_has_teleworking_contract
 
         es_cotization_group = self.es_cotization_group
@@ -255,6 +281,30 @@ class ContractsContractVersion:
         de_base_salary_type_id = self.de_base_salary_type_id
 
         pt_contract_type_id = self.pt_contract_type_id
+
+        termination_type_description: None | str | Unset
+        if isinstance(self.termination_type_description, Unset):
+            termination_type_description = UNSET
+        else:
+            termination_type_description = self.termination_type_description
+
+        termination_reason_type: None | str | Unset
+        if isinstance(self.termination_reason_type, Unset):
+            termination_reason_type = UNSET
+        else:
+            termination_reason_type = self.termination_reason_type
+
+        termination_reason: None | str | Unset
+        if isinstance(self.termination_reason, Unset):
+            termination_reason = UNSET
+        else:
+            termination_reason = self.termination_reason
+
+        termination_observations: None | str | Unset
+        if isinstance(self.termination_observations, Unset):
+            termination_observations = UNSET
+        else:
+            termination_observations = self.termination_observations
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -320,6 +370,8 @@ class ContractsContractVersion:
             field_dict["max_work_days_in_row"] = max_work_days_in_row
         if min_rest_hours_in_row is not UNSET:
             field_dict["min_rest_hours_in_row"] = min_rest_hours_in_row
+        if origin is not UNSET:
+            field_dict["origin"] = origin
         if es_has_teleworking_contract is not UNSET:
             field_dict["es_has_teleworking_contract"] = es_has_teleworking_contract
         if es_cotization_group is not UNSET:
@@ -362,6 +414,14 @@ class ContractsContractVersion:
             field_dict["de_base_salary_type_id"] = de_base_salary_type_id
         if pt_contract_type_id is not UNSET:
             field_dict["pt_contract_type_id"] = pt_contract_type_id
+        if termination_type_description is not UNSET:
+            field_dict["termination_type_description"] = termination_type_description
+        if termination_reason_type is not UNSET:
+            field_dict["termination_reason_type"] = termination_reason_type
+        if termination_reason is not UNSET:
+            field_dict["termination_reason"] = termination_reason
+        if termination_observations is not UNSET:
+            field_dict["termination_observations"] = termination_observations
 
         return field_dict
 
@@ -376,7 +436,12 @@ class ContractsContractVersion:
 
         employee_id = d.pop("employee_id")
 
-        effective_on = d.pop("effective_on")
+        def _parse_effective_on(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        effective_on = _parse_effective_on(d.pop("effective_on"))
 
         has_payroll = d.pop("has_payroll")
 
@@ -456,6 +521,13 @@ class ContractsContractVersion:
 
         min_rest_hours_in_row = d.pop("min_rest_hours_in_row", UNSET)
 
+        _origin = d.pop("origin", UNSET)
+        origin: ContractsContractVersionOrigin | Unset
+        if isinstance(_origin, Unset):
+            origin = UNSET
+        else:
+            origin = ContractsContractVersionOrigin(_origin) if _origin is not None else None
+
         es_has_teleworking_contract = d.pop("es_has_teleworking_contract", UNSET)
 
         es_cotization_group = d.pop("es_cotization_group", UNSET)
@@ -498,6 +570,48 @@ class ContractsContractVersion:
 
         pt_contract_type_id = d.pop("pt_contract_type_id", UNSET)
 
+        def _parse_termination_type_description(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        termination_type_description = _parse_termination_type_description(
+            d.pop("termination_type_description", UNSET)
+        )
+
+        def _parse_termination_reason_type(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        termination_reason_type = _parse_termination_reason_type(
+            d.pop("termination_reason_type", UNSET)
+        )
+
+        def _parse_termination_reason(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        termination_reason = _parse_termination_reason(d.pop("termination_reason", UNSET))
+
+        def _parse_termination_observations(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        termination_observations = _parse_termination_observations(
+            d.pop("termination_observations", UNSET)
+        )
+
         contracts_contract_version = cls(
             company_id=company_id,
             employee_id=employee_id,
@@ -532,6 +646,7 @@ class ContractsContractVersion:
             max_work_minutes_per_day=max_work_minutes_per_day,
             max_work_days_in_row=max_work_days_in_row,
             min_rest_hours_in_row=min_rest_hours_in_row,
+            origin=origin,
             es_has_teleworking_contract=es_has_teleworking_contract,
             es_cotization_group=es_cotization_group,
             contracts_es_tariff_group_id=contracts_es_tariff_group_id,
@@ -553,6 +668,10 @@ class ContractsContractVersion:
             de_contract_type_id=de_contract_type_id,
             de_base_salary_type_id=de_base_salary_type_id,
             pt_contract_type_id=pt_contract_type_id,
+            termination_type_description=termination_type_description,
+            termination_reason_type=termination_reason_type,
+            termination_reason=termination_reason,
+            termination_observations=termination_observations,
         )
 
         contracts_contract_version.additional_properties = d

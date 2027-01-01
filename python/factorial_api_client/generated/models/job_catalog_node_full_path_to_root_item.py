@@ -14,12 +14,15 @@ T = TypeVar("T", bound="JobCatalogNodeFullPathToRootItem")
 @_attrs_define
 class JobCatalogNodeFullPathToRootItem:
     uuid: str
+    implicit: bool
     name: str | Unset = UNSET
     description: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         uuid = self.uuid
+
+        implicit = self.implicit
 
         name = self.name
 
@@ -30,6 +33,7 @@ class JobCatalogNodeFullPathToRootItem:
         field_dict.update(
             {
                 "uuid": uuid,
+                "implicit": implicit,
             }
         )
         if name is not UNSET:
@@ -44,12 +48,15 @@ class JobCatalogNodeFullPathToRootItem:
         d = dict(src_dict)
         uuid = d.pop("uuid")
 
+        implicit = d.pop("implicit")
+
         name = d.pop("name", UNSET)
 
         description = d.pop("description", UNSET)
 
         job_catalog_node_full_path_to_root_item = cls(
             uuid=uuid,
+            implicit=implicit,
             name=name,
             description=description,
         )
